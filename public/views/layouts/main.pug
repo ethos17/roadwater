@@ -1,0 +1,23 @@
+include ../partials/mixins
+
+doctype html
+html(lang='en')
+  head
+    meta(charset='utf-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1')
+    title= title ? `${title} | Roadwater` : 'Roadwater: synths and music gear'
+    meta(name='description' content='Synths, drum machines, pedals, and everything you need to hook them up.')
+    meta(name='theme-color' content='#00694b')
+    link(rel='icon' href='/images/favicon.svg' type='image/svg+xml')
+    link(rel='preload' href='/fonts/overpass.woff2' as='font' type='font/woff2' crossorigin)
+    link(rel='stylesheet' href='/css/base.css')
+    link(rel='stylesheet' href='/css/components.css')
+    link(rel='stylesheet' href='/css/pages.css')
+    script(src='/js/site.js' defer)
+  body
+    a.skip-link(href='#main') Skip to content
+    include ../partials/navbar
+    .notice(role='status' aria-live='polite' hidden=!notice)= notice
+    main#main
+      block content
+    include ../partials/footer

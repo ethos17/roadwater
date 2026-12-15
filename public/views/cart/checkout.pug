@@ -1,0 +1,29 @@
+extends ../layouts/main
+
+block content
+  .wrap.page
+    h1 Checkout
+    form.split(action='/checkout' method='post')
+      .checkout
+        if error
+          p.form-error(role='alert')= error
+        fieldset
+          legend Ship to
+          +addressFields(values, errors)
+        fieldset
+          legend Payment
+          p.hint This is a demo, so nothing is charged. The test card is already filled in. Please don't enter a real one.
+          +field('card_number', 'Card number', '4242 4242 4242 4242', errors.card_number)(inputmode='numeric' autocomplete='off' maxlength='23' required)
+          .field-row.field-row--half
+            +field('card_expiry', 'Expires (MM/YY)', '12/30', errors.card_expiry)(autocomplete='off' maxlength='7' required)
+            +field('card_cvc', 'Security code', '123', errors.card_cvc)(inputmode='numeric' autocomplete='off' maxlength='3' required)
+      aside.panel
+        h2= `${cart.count} ${cart.count === 1 ? 'item' : 'items'}`
+        ul.mini-list
+          each item in cart.items
+            li
+              +productImage(item)
+              span= item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name
+              span= money(item.line_cents)
+        +totals(cart)
+        button.button.button--full(type='submit')= `Pay ${money(cart.total_cents)}`

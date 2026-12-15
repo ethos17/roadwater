@@ -1,0 +1,25 @@
+extends ../layouts/main
+
+block content
+  .wrap.page
+    header.page-head
+      h1= `Order ${order.id} is on the road`
+      p= `Placed ${date(order.created_at)}. Well, it would be on the road if any of this were real.`
+    .split
+      ul.mini-list.mini-list--large
+        each item in order.items
+          li
+            +productImage(item)
+            a(href=`/products/${item.slug}`)= item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name
+            span= money(item.price_cents * item.quantity)
+      aside.panel
+        h2 Shipping to
+        address
+          = order.full_name
+          br
+          = order.address
+          br
+          = `${order.city}, ${order.state} ${order.zip}`
+        +totals(order)
+        p.hint= `Test card ending in ${order.card_last4}`
+        a.button.button--full(href='/shop') Keep shopping

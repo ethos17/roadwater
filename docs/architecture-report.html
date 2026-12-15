@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Roadwater: Architecture Report</title>
+<style>
+@page { size: Letter; margin: 0.7in 0.8in; }
+body { font: 10.3pt/1.42 Georgia, serif; color: #1a1a1a; margin: 0; }
+h1 { font-size: 19pt; margin: 0 0 4pt; } h2 { font-size: 13pt; margin: 14pt 0 4pt; break-after: avoid; } h3 { font-size: 10.8pt; margin: 9pt 0 2pt; break-after: avoid; }
+p, ul, ol { margin: 0 0 6pt; } ul, ol { padding-left: 17pt; } li { margin-bottom: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9.2pt; line-height: 1.3; } tr { break-inside: avoid; }
+th, td { text-align: left; vertical-align: top; padding: 3pt 7pt 3pt 0; border-bottom: 0.5pt solid #bbb; } th { border-bottom: 1pt solid #1a1a1a; }
+code { font: 8.7pt Menlo, monospace; } a { color: #00523b; } .todo { background: #ffe66b; }
+</style></head><body>
+<h1>Roadwater: Architecture Report</h1>
+<p>CSC 317 Term Project. Group number: <span class="todo">[GROUP NUMBER]</span>. Members: <span class="todo">[MEMBER NAMES]</span><br>
+Repository: <a href="https://github.com/ethos17/roadwater">github.com/ethos17/roadwater</a>. Deployed site: <span class="todo">[DEPLOYED LINK]</span></p>
+
+<h2>1. Overview</h2>
+<p>Roadwater is an online store for synthesizers and music equipment. Visitors can browse and search 26 products. With an account they can keep a cart, check out with a mock payment, and see past orders. The server is Node.js with Express 5, pages are rendered with Pug, and data is stored in SQLite through the <code>better-sqlite3</code> package. Passwords are hashed with bcrypt.</p>
+
+<h2>2. Project structure</h2>
+<p>The code is split into layers. Routes read the request and choose a response, models hold all the SQL, and views only display data. The page routes and the JSON API call the same models, so a rule such as the 10-per-item limit is written once.</p>
+<table><tr><th style="width:27%">Location</th><th>Responsibility</th></tr>
+<tr><td><code>server.js</code>, <code>src/app.js</code></td><td>Start the server; set up middleware and routes</td></tr>
+<tr><td><code>src/routes/</code></td><td>One file per area (products, auth, cart, checkout, profile, info) and <code>api/</code> for JSON</td></tr>
+<tr><td><code>src/models/</code></td><td>Database queries for users, products, cart, and orders</td></tr>
+<tr><td><code>src/middleware/</code></td><td>Loading the logged-in user, login checks, shared page data, error pages</td></tr>
+<tr><td><code>src/lib/</code></td><td>Session store, mock payment, address validation, input cleanup, formatting</td></tr>
+<tr><td><code>src/db/</code></td><td><code>schema.sql</code>, the product catalog, and the seed script that loads it</td></tr>
+<tr><td><code>public/</code></td><td><code>css/</code>, <code>js/</code>, <code>images/</code>, <code>fonts/</code>, and Pug templates in <code>views/</code>, grouped into products, account, cart, and info</td></tr>
+<tr><td><code>test/</code></td><td>End-to-end tests that run the app against an in-memory database</td></tr></table>
+
+<h2>3. Database structure</h2>
+<table><tr><th style="width:17%">Table</th><th style="width:47%">Main columns</th><th>Notes</th></tr>
+<tr><td><code>users</code></td><td>id, username, password_hash, saved address, created_at</td><td>Username is unique, ignoring case</td></tr>
+<tr><td><code>categories</code></td><td>id, slug, name, position</td><td>Has many products</td></tr>
+<tr><td><code>products</code></td><td>id, category_id, slug, name, kind, description, specs, price_cents, stock</td><td>Slug is used in the URL</td></tr>
+<tr><td><code>cart_items</code></td><td>id, user_id, product_id, quantity, added_at</td><td>Unique on (user_id, product_id)</td></tr>
+<tr><td><code>orders</code></td><td>id, user_id, shipping address, card_last4, subtotal, shipping, total, created_at</td><td>Has many order_items</td></tr>
+<tr><td><code>order_items</code></td><td>id, order_id, product_id, name, price_cents, quantity</td><td>Keeps the price paid</td></tr>
+<tr><td><code>sessions</code></td><td>sid, data, expires_at</td><td>Logins survive a restart</td></tr></table>
+<h3>Relationships</h3>
+<ul><li>A user has many cart items and many orders. <code>cart_items</code> joins users to products (many to many).</li>
+<li>An order has many order items. Each one copies the product's name and price at purchase, so later price changes do not alter old orders.</li></ul>
+<h3>Design decisions</h3>
+<ul><li><b>The cart belongs to the user, not the session.</b> Logging out deletes the session row but does not touch <code>cart_items</code>, so the cart is there at the next login.</li>
+<li><b>Money is stored as whole cents</b> to avoid floating-point rounding errors.</li>
+<li><b>The database enforces its own rules</b> with foreign keys, unique constraints, and checks (stock cannot go below zero, quantity must be 1 to 10).</li>
+<li><b>A view named <code>cart_view</code></b> joins users, cart items, and products so a cart can be read easily from the SQLite shell.</li></ul>
+
+<h2>4. Endpoints</h2>
+<h3>JSON API</h3>
+<table><tr><th style="width:9%">Method</th><th style="width:30%">Path</th><th style="width:43%">Purpose</th><th>Login required</th></tr>
+<tr><td>POST</td><td><code>/api/register</code></td><td>Create an account and log in</td><td>No</td></tr>
+<tr><td>POST</td><td><code>/api/login</code></td><td>Log in</td><td>No</td></tr>
+<tr><td>POST</td><td><code>/api/logout</code></td><td>End the session</td><td>No</td></tr>
+<tr><td>GET</td><td><code>/api/me</code></td><td>Current user</td><td>Yes</td></tr>
+<tr><td>GET</td><td><code>/api/categories</code></td><td>Categories with product counts</td><td>No</td></tr>
+<tr><td>GET</td><td><code>/api/products</code></td><td>List products; accepts <code>q</code>, <code>category</code>, <code>sort</code></td><td>No</td></tr>
+<tr><td>GET</td><td><code>/api/products/:slug</code></td><td>One product</td><td>No</td></tr>
+<tr><td>GET</td><td><code>/api/cart</code></td><td>Cart items and totals</td><td>Yes</td></tr>
+<tr><td>POST</td><td><code>/api/cart/items</code></td><td>Add a product</td><td>Yes</td></tr>
+<tr><td>PATCH</td><td><code>/api/cart/items/:id</code></td><td>Change a quantity</td><td>Yes</td></tr>
+<tr><td>DELETE</td><td><code>/api/cart/items/:id</code></td><td>Remove an item</td><td>Yes</td></tr>
+<tr><td>GET</td><td><code>/api/orders</code></td><td>Past orders</td><td>Yes</td></tr></table>
+<p>Errors use standard status codes: 401 not logged in, 404 not found, 409 sold out, 422 invalid input.</p>
+<h3>Pages</h3>
+<table><tr><th style="width:50%">Path</th><th>Page</th></tr>
+<tr><td><code>/</code>, <code>/about</code>, <code>/faq</code></td><td>Storefront and company information</td></tr>
+<tr><td><code>/shop</code>, <code>/shop/:category</code>, <code>/products/:slug</code></td><td>Browsing, search, and product pages</td></tr>
+<tr><td><code>/register</code>, <code>/login</code>, <code>/logout</code>, <code>/profile</code></td><td>Accounts; the profile holds the saved address and orders</td></tr>
+<tr><td><code>/cart</code>, <code>/checkout</code>, <code>/orders/:id</code></td><td>Buying; all require login</td></tr></table>
+<p>HTML forms can only send GET and POST, so the cart page uses <code>POST /cart/items/:id/remove</code> and <code>/quantity</code> in place of DELETE and PATCH. The "Add to cart" button calls the JSON API with <code>fetch</code> and falls back to a normal form if JavaScript is off.</p>
+
+<h2>5. How the API uses the database</h2>
+<p>Every query is a prepared statement with bound parameters, which prevents SQL injection. Sort options are looked up in a fixed list rather than placed into the query. Cart and order queries always filter by the logged-in user's id, so one user cannot view or change another's data.</p>
+<h3>Authentication</h3>
+<ol><li>The submitted password is compared with the stored bcrypt hash.</li>
+<li>If it matches, a new session id is created and saved in <code>sessions</code> with the user's id.</li>
+<li>The browser receives a signed cookie holding only the session id. It is HTTP-only, SameSite, and HTTPS-only in production.</li>
+<li>On each request, middleware finds the session, loads the user, and makes it available to the routes.</li></ol>
+<h3>Checkout</h3>
+<ol><li>The address and mock payment are validated. Only two published test card numbers are accepted, and only the last four digits are stored.</li>
+<li>In a single transaction, the server checks stock, creates the order and its items, reduces stock, and empties the cart.</li>
+<li>If any step fails, the transaction is rolled back and the cart and stock are unchanged.</li></ol>
+
+<h2>6. Deployment</h2>
+<p>The site is set up to run on Railway. SQLite keeps its data in one file, so the server needs a disk that survives restarts; the database file is stored on a mounted volume. The session secret and database path are set with environment variables and are not in the repository. On each start the server creates any missing tables and syncs the product catalog without changing stock levels.</p>
+</body></html>

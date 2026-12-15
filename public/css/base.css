@@ -1,0 +1,88 @@
+/* Colors come from US road signs. Each product category owns one. */
+@font-face {
+  font-family: 'Overpass';
+  src: url('/fonts/overpass.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --green: #00694b;
+  --green-deep: #00523b;
+  --yellow: #ffcd00;
+  --yellow-deep: #f0bd00;
+  --orange: #f47b20;
+  --blue: #14539a;
+  --brown: #6b4429;
+  --red: #b3261e;
+
+  --asphalt: #2b3034;
+  --ink: #1d2124;
+  --ink-soft: #525b60;
+  --line: #cdd4d3;
+  --field: #7c878b;
+  --ground: #eef1f0;
+  --white: #fff;
+
+  --radius: 10px;
+  --radius-lg: 18px;
+  --gap: clamp(16px, 2vw, 28px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--green);
+  scrollbar-color: var(--field) var(--ground);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+  font: 450 1.0625rem/1.55 'Overpass', 'Trebuchet MS', sans-serif;
+}
+
+main { flex: 1; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, table { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+address { font-style: normal; }
+img, svg { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+h1, h2, h3 { line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem); font-weight: 850; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem); font-weight: 800; letter-spacing: -0.012em; }
+h3 { font-size: 1.125rem; font-weight: 750; }
+p { text-wrap: pretty; }
+
+a { color: var(--green); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+a:hover { color: var(--green-deep); }
+
+::selection { background: var(--yellow); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(1280px, 100% - clamp(32px, 6vw, 80px)); margin-inline: auto; }
+.page { padding-block: clamp(28px, 4vw, 56px) clamp(56px, 7vw, 96px); }
+.page > h1 { margin-bottom: 28px; }
+.section { padding-block: clamp(48px, 6vw, 88px); }
+.section__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-bottom: 24px; }
+.section__head a { white-space: nowrap; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link { position: absolute; left: 16px; top: -60px; z-index: 10; padding: 10px 16px; background: var(--yellow); color: var(--ink); border-radius: var(--radius); }
+.skip-link:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

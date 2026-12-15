@@ -1,0 +1,37 @@
+extends ../layouts/main
+
+block content
+  .wrap.page
+    h1 Cart
+    if cart.items.length
+      .split
+        ul.cart-list
+          each item in cart.items
+            li.cart-row
+              a(href=`/products/${item.slug}` tabindex='-1' aria-hidden='true')
+                +productImage(item)
+              .cart-row__info
+                a.cart-row__name(href=`/products/${item.slug}`)= item.name
+                p= item.kind
+                .cart-row__actions
+                  form(action=`/cart/items/${item.id}/quantity` method='post' data-autosubmit)
+                    label.visually-hidden(for=`qty-${item.id}`)= `Quantity of ${item.name}`
+                    select(id=`qty-${item.id}` name='quantity')
+                      - for (let i = 1; i <= Math.max(item.quantity, Math.min(maxQuantity, item.stock)); i++)
+                        option(value=i selected=i === item.quantity)= i
+                    noscript: button.link-button(type='submit') Update
+                  form(action=`/cart/items/${item.id}/remove` method='post')
+                    button.link-button(type='submit' aria-label=`Remove ${item.name}`) Remove
+              .cart-row__price
+                p= money(item.line_cents)
+                if item.quantity > 1
+                  p.cart-row__each= `${money(item.price_cents)} each`
+        aside.panel
+          h2 Summary
+          +totals(cart)
+          a.button.button--full(href='/checkout') Check out
+    else
+      .empty
+        h2 Your cart is empty
+        p It holds onto things even after you log out, so there's no rush.
+        a.button(href='/shop') Shop all gear

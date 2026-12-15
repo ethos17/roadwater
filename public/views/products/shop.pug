@@ -1,0 +1,24 @@
+extends ../layouts/main
+
+block content
+  .wrap.page
+    header.shop-head
+      h1= category ? category.name : q ? `Results for "${q}"` : 'All gear'
+      form.sort(method='get' data-autosubmit)
+        if q
+          input(type='hidden' name='q' value=q)
+        label(for='sort') Sort by
+        select#sort(name='sort')
+          each option in [['featured', 'Featured'], ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low'], ['name', 'Name']]
+            option(value=option[0] selected=option[0] === sort)= option[1]
+        noscript: button.button.button--quiet(type='submit') Sort
+    if results.length
+      p.shop-count= `${results.length} ${results.length === 1 ? 'item' : 'items'}`
+      .grid
+        each p in results
+          +productCard(p)
+    else
+      .empty
+        h2 Nothing down this road
+        p We couldn't find anything for "#{q}". Try a shorter word, like "synth" or "fuzz".
+        a.button(href='/shop') Shop all gear

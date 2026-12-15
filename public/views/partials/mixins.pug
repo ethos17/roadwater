@@ -1,0 +1,55 @@
+mixin icon(name)
+  svg.icon(viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round')
+    case name
+      when 'search'
+        circle(cx='10.5' cy='10.5' r='6.5')
+        path(d='m15.5 15.5 5 5')
+      when 'user'
+        circle(cx='12' cy='8' r='4')
+        path(d='M4 20.5c1-4 4.2-5.5 8-5.5s7 1.5 8 5.5')
+      when 'cart'
+        path(d='M2.5 4H5l2.5 11h10.5l2.5-8H6')
+        circle(cx='9' cy='19.5' r='1.3')
+        circle(cx='16.5' cy='19.5' r='1.3')
+
+//- Product picture on its category's sign color.
+mixin productImage(item, eager)
+  .tile(class=`sign-${item.category_slug}`)
+    img(src=`/images/products/${item.slug}.svg` alt=item.kind ? `${item.name}, ${item.kind.toLowerCase()}` : '' loading=eager ? null : 'lazy')
+
+mixin productCard(p)
+  article.card&attributes(attributes)
+    +productImage(p)
+    .card__body
+      h3.card__name: a(href=`/products/${p.slug}`)= p.name
+      p.card__price= money(p.price_cents)
+      p.card__kind= p.kind
+      if p.stock < 1
+        p.card__stock Sold out
+
+mixin field(name, label, value, error)
+  .field(class=error ? 'field--error' : null)
+    label(for=name)= label
+    input(id=name name=name value=value aria-invalid=error ? 'true' : null aria-describedby=error ? `${name}-error` : null)&attributes(attributes)
+    if error
+      p.field__error(id=`${name}-error`)= error
+
+mixin addressFields(values, errors)
+  +field('full_name', 'Full name', values.full_name, errors.full_name)(autocomplete='name' maxlength='80' required)
+  +field('address', 'Street address', values.address, errors.address)(autocomplete='street-address' maxlength='120' required)
+  .field-row
+    +field('city', 'City', values.city, errors.city)(autocomplete='address-level2' maxlength='60' required)
+    +field('state', 'State', values.state, errors.state)(autocomplete='address-level1' maxlength='2' placeholder='CA' required)
+    +field('zip', 'ZIP', values.zip, errors.zip)(autocomplete='postal-code' inputmode='numeric' maxlength='10' required)
+
+mixin totals(t)
+  dl.totals
+    div
+      dt Subtotal
+      dd= money(t.subtotal_cents)
+    div
+      dt Shipping
+      dd= t.shipping_cents ? money(t.shipping_cents) : 'Free'
+    div.totals__total
+      dt Total
+      dd= money(t.total_cents)

@@ -1,0 +1,20 @@
+extends ../layouts/main
+
+block content
+  -
+    const questions = [
+      ['Is any of this real?', 'No. Roadwater is a class project. You can make an account, fill a cart, and check out, but nothing ships and nothing is charged.'],
+      ['What card do I use at checkout?', 'Use 4242 4242 4242 4242, which is already filled in. To see a declined payment, use 4000 0000 0000 0002. Every other number is rejected, so a real card can\'t go through by accident.'],
+      ['Will my cart still be there if I log out?', 'Yes. Your cart is saved to your account, so it comes back when you log in again, even on a different computer.'],
+      ['How much is shipping?', '$9.95, or free once your order reaches $99.'],
+      ['Why can\'t I add more than 10 of something?', 'Ten is the limit per item. If you need eleven Pothole-8s, we should talk about your set.'],
+      ['I\'ve never owned a synth. Where do I start?', 'With the Drizzle. It has one oscillator, no menus, and a knob for everything.'],
+      ['How do you store my password?', 'As a bcrypt hash. We can check that you typed the right one, but we can\'t read it.'],
+    ];
+  .wrap.page.prose
+    h1 FAQ
+    .faq
+      each item, i in questions
+        details(open=i === 0)
+          summary= item[0]
+          p= item[1]

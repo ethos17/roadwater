@@ -1,0 +1,34 @@
+header.site-header
+  .site-header__top.wrap
+    a.logo(href='/' aria-label='Roadwater home')
+      svg(viewBox='0 0 24 32' aria-hidden='true')
+        path(d='M12 1c7 10 11 15 11 20a11 11 0 0 1-22 0C1 16 5 11 12 1z' fill='currentColor')
+        path(d='M12 11v4m0 3.5v4m0 3.5v3' stroke='#00694b' stroke-width='2.4')
+      span Roadwater
+    form.search(action='/shop' method='get' role='search')
+      label.visually-hidden(for='site-search') Search gear
+      input#site-search(type='search' name='q' value=q placeholder='Search gear' maxlength='80')
+      button(type='submit' aria-label='Search')
+        +icon('search')
+    nav.account-nav(aria-label='Account')
+      if user
+        a(href='/profile' aria-current=path === '/profile' ? 'page' : null)
+          +icon('user')
+          span= user.username
+        form(action='/logout' method='post')
+          button.link-button(type='submit') Log out
+      else
+        a(href='/login' aria-current=path === '/login' ? 'page' : null)
+          +icon('user')
+          span Log in
+      a.cart-link(href='/cart' aria-current=path === '/cart' ? 'page' : null)
+        +icon('cart')
+        span Cart
+        span.cart-count(data-cart-count hidden=!cartCount)= cartCount
+  nav.category-nav(aria-label='Main')
+    ul.wrap
+      li: a(href='/shop' aria-current=path === '/shop' ? 'page' : null) Shop all
+      each c in navCategories
+        li: a(href=`/shop/${c.slug}` aria-current=path === `/shop/${c.slug}` ? 'page' : null)= c.name
+      li.category-nav__end: a(href='/about' aria-current=path === '/about' ? 'page' : null) About
+      li: a(href='/faq' aria-current=path === '/faq' ? 'page' : null) FAQ

@@ -1,0 +1,13 @@
+extends ../layouts/main
+
+block content
+  .wrap.page.auth
+    form.auth__form(action='/register' method='post')
+      h1 Create account
+      p A username and a password. That's all we ask for.
+      input(type='hidden' name='next' value=next)
+      +field('username', 'Username', values.username, errors.username)(autocomplete='username' autocapitalize='none' spellcheck='false' minlength='3' maxlength='24' required autofocus)
+      +field('password', 'Password (8 characters or more)', '', errors.password)(type='password' autocomplete='new-password' minlength='8' required)
+      button.button.button--full(type='submit') Create account
+      p.auth__switch Already have one? #[a(href=`/login?next=${encodeURIComponent(next)}`) Log in]
+    .auth__art.sign-drum-machines(aria-hidden='true'): img(src='/images/products/pothole-8.svg' alt='')

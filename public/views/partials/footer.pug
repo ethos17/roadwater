@@ -1,0 +1,11 @@
+footer.site-footer
+  .wrap.site-footer__grid
+    div
+      p.site-footer__name Roadwater
+      p A class project for CSC 317. The gear is made up, nothing is for sale, and no card is ever charged.
+    nav(aria-label='Footer')
+      ul
+        li: a(href='/shop') Shop all
+        li: a(href='/about') About
+        li: a(href='/faq') FAQ
+        li: a(href=user ? '/profile' : '/login')= user ? 'Profile' : 'Log in'

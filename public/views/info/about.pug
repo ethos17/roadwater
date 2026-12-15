@@ -1,0 +1,12 @@
+extends ../layouts/main
+
+block content
+  .wrap.page.prose
+    h1 About Roadwater
+    p.lead Roadwater sells synthesizers, drum machines, pedals, and the things that connect them. None of it exists.
+    p This is a term project for CSC 317. The goal was a working store, with accounts, a cart that remembers you, and a checkout that goes all the way through. It needed something on the shelves. The name is a joke about a much larger music store. We have no connection to them, or to anyone else.
+    h2 How we pick gear
+    p Every product is named after something you would find on, under, or next to a road. If it sounds like a problem the city should fix, it's probably a fuzz pedal.
+    h2 What's under the hood
+    p The site runs on Node and Express, the pages are Pug templates, and everything you see is stored in a SQLite database. The product pictures are drawn by a script, one knob at a time.
+    a.button(href='/shop') Shop all gear

@@ -1,0 +1,41 @@
+extends ../layouts/main
+
+block content
+  .wrap.page
+    nav.crumbs(aria-label='Breadcrumb')
+      a(href='/shop') Shop
+      a(href=`/shop/${product.category_slug}`)= product.category_name
+      span(aria-current='page')= product.name
+    .product
+      +productImage(product, true)
+      .product__info
+        h1= product.name
+        p.product__kind= product.kind
+        p.product__price= money(product.price_cents)
+        if product.stock > 0
+          form.buy(action='/cart/items' method='post' data-add-to-cart)
+            input(type='hidden' name='product_id' value=product.id)
+            .buy__quantity
+              label(for='quantity') Quantity
+              select#quantity(name='quantity')
+                - for (let i = 1; i <= maxQuantity; i++)
+                  option(value=i)= i
+            button.button(type='submit') Add to cart
+          p.product__stock(class=product.stock < 8 ? 'product__stock--low' : null)= product.stock < 8 ? `Only ${product.stock} left` : 'In stock'
+        else
+          p.product__stock.product__stock--low Sold out
+        p.product__description= product.description
+        table.specs
+          caption Specs
+          tbody
+            each spec in product.specs
+              tr
+                th(scope='row')= spec[0]
+                td= spec[1]
+  section.section.wrap
+    .section__head
+      h2= `More ${product.category_name.toLowerCase()}`
+      a(href=`/shop/${product.category_slug}`) See all
+    .grid
+      each p in related
+        +productCard(p)

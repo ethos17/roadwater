@@ -1,0 +1,30 @@
+extends ../layouts/main
+
+block content
+  .wrap.page
+    header.page-head
+      h1= user.username
+      p= `Customer since ${date(user.created_at)}`
+    .split
+      section
+        h2 Orders
+        if orders.length
+          ul.orders
+            each o in orders
+              li.order-row
+                .order-row__images
+                  each item in o.items.slice(0, 3)
+                    +productImage(item)
+                div
+                  a.order-row__name(href=`/orders/${o.id}`)= `Order ${o.id}`
+                  p= `${date(o.created_at)}, ${o.items.reduce((n, i) => n + i.quantity, 0)} ${o.items.length === 1 && o.items[0].quantity === 1 ? 'item' : 'items'}`
+                p.order-row__total= money(o.total_cents)
+        else
+          .empty
+            p You haven't ordered anything yet.
+            a.button(href='/shop') Shop all gear
+      section.panel
+        h2 Shipping address
+        form(action='/profile' method='post')
+          +addressFields(values, errors)
+          button.button.button--full(type='submit') Save address

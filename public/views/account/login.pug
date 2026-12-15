@@ -1,0 +1,16 @@
+extends ../layouts/main
+
+block content
+  .wrap.page.auth
+    form.auth__form(action='/login' method='post')
+      h1 Log in
+      if next.startsWith('/cart') || next.startsWith('/checkout')
+        p Log in and your cart will be right where you left it.
+      if error
+        p.form-error(role='alert')= error
+      input(type='hidden' name='next' value=next)
+      +field('username', 'Username', values.username)(autocomplete='username' autocapitalize='none' spellcheck='false' required autofocus)
+      +field('password', 'Password', '')(type='password' autocomplete='current-password' required)
+      button.button.button--full(type='submit') Log in
+      p.auth__switch New here? #[a(href=`/register?next=${encodeURIComponent(next)}`) Create an account]
+    .auth__art.sign-synths(aria-hidden='true'): img(src='/images/products/detour.svg' alt='')

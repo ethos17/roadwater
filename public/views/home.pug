@@ -1,0 +1,48 @@
+extends layouts/main
+
+block content
+  section.hero
+    .wrap
+      .guide-sign
+        .guide-sign__lead
+          h1 Synths, next exit
+          p Drum machines, pedals, and the cables to hook it all up. Free shipping over $99.
+          a.button(href='/shop') Shop all gear
+        ul.mileage
+          each c in navCategories
+            li: a(href=`/shop/${c.slug}`)
+              span= c.name
+              span.mileage__count
+                = c.count
+                span.visually-hidden  items
+    .road
+      svg.visually-hidden(aria-hidden='true' width='0' height='0')
+        filter#ripple(x='-5%' y='-5%' width='110%' height='110%')
+          feTurbulence(type='fractalNoise' baseFrequency='0.006 0.07' numOctaves='2' seed='4')
+          feDisplacementMap(in='SourceGraphic' scale='26' xChannelSelector='R' yChannelSelector='G')
+      .road__lineup.wrap
+        each p in hero
+          a.road__item(href=`/products/${p.slug}` class=`road__item--${p.slug}`)
+            img(src=`/images/products/${p.slug}.svg` alt=`${p.name}, ${p.kind.toLowerCase()}`)
+            img.road__reflection(src=`/images/products/${p.slug}.svg` alt='')
+
+  section.section.wrap
+    .section__head
+      h2 On the truck this week
+      a(href='/shop') See everything
+    .grid.grid--featured
+      each p in featured
+        +productCard(p)(class=['black-ice', 'detour'].includes(p.slug) ? 'card--wide' : null)
+
+  section.starter
+    .wrap
+      .starter__intro
+        h2 First setup? Take this route.
+        p Four boxes that work together on one table. A synth, some drums, something to mix them, and speakers to hear the result. It comes to #[strong= money(starter.reduce((sum, p) => sum + p.price_cents, 0))].
+      ol.route
+        each p in starter
+          li.route__stop
+            a(href=`/products/${p.slug}`)
+              .route__image: img(src=`/images/products/${p.slug}.svg` alt='' loading='lazy')
+              span.route__name= p.name
+              span.route__kind= `${p.kind}, ${money(p.price_cents)}`
