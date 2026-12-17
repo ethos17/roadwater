@@ -1,5 +1,3 @@
-// The whole catalog. Edit here and restart; seed.js syncs it to the database.
-
 const categories = [
   { slug: 'synths', name: 'Synths' },
   { slug: 'drum-machines', name: 'Drum Machines' },

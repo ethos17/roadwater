@@ -1,4 +1,4 @@
-/* Home: a highway guide sign over a wet road */
+/* Home */
 .hero { background: linear-gradient(#b9cbd1, #dbe5e6 62%); padding-top: clamp(24px, 3.5vw, 48px); overflow: hidden; }
 .guide-sign {
   position: relative; z-index: 1;

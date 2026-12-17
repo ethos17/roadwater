@@ -1,6 +1,3 @@
-// Everything on the site works without this file. It just saves a page load
-// when adding to the cart or changing a dropdown.
-
 const notice = document.querySelector('.notice');
 
 function showNotice(message) {
@@ -31,7 +28,7 @@ document.querySelectorAll('[data-add-to-cart]').forEach((form) => {
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
       if (response.status === 401) {
-        form.submit(); // The normal route remembers the item through login.
+        form.submit();
         return;
       }
       const data = await response.json();

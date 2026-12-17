@@ -1,4 +1,3 @@
-// Deletes the local database and builds a fresh one with the starting catalog.
 const fs = require('node:fs');
 const { databasePath, production } = require('../src/config');
 

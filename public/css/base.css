@@ -1,4 +1,3 @@
-/* Colors come from US road signs. Each product category owns one. */
 @font-face {
   font-family: 'Overpass';
   src: url('/fonts/overpass.woff2') format('woff2');

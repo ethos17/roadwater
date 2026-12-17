@@ -13,9 +13,9 @@ const app = express();
 app.set('view engine', 'pug');
 app.set('views', path.join(publicDir, 'views'));
 app.disable('x-powered-by');
-if (config.production) app.set('trust proxy', 1); // Railway terminates HTTPS in front of us
+if (config.production) app.set('trust proxy', 1);
 
-// Only these folders are downloadable. The Pug source in public/views is not.
+// public/views is left out on purpose
 for (const dir of ['css', 'js', 'images', 'fonts']) {
   app.use(`/${dir}`, express.static(path.join(publicDir, dir), { maxAge: config.production ? '1h' : 0 }));
 }

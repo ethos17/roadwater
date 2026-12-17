@@ -45,7 +45,7 @@
 .site-footer a { color: var(--white); display: inline-block; padding-block: 6px; }
 .site-footer :focus-visible { outline-color: var(--yellow); }
 
-/* Buttons are shaped like warning signs: yellow with a dark inset border */
+/* Buttons */
 .button {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 52px; padding: 5px 28px 0;
@@ -101,7 +101,7 @@ select {
 .field-row--half { grid-template-columns: 1fr 1fr; }
 .hint { color: var(--ink-soft); margin-bottom: 18px; max-width: 56ch; }
 
-/* Two-column pages: main content plus a side panel */
+/* Two-column pages */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .panel { padding: 26px; border-radius: var(--radius-lg); background: var(--white); }
 .split h2 { font-size: 1.5rem; margin-bottom: 18px; }

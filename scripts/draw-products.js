@@ -1,5 +1,4 @@
-// Draws every product as an SVG in public/images/products. Run: npm run draw
-// Lettering is converted to outlines so it looks the same on every machine.
+// Writes the product SVGs to public/images/products
 const fs = require('node:fs');
 const path = require('node:path');
 const opentype = require('opentype.js');
@@ -16,7 +15,6 @@ const n = (v) => Math.round(v * 10) / 10;
 const INK = '#1d2124';
 const WHITE = '#f7f8f6';
 
-// ---- color helpers
 const mix = (hex, target, amount) => {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const [a, b] = [p(hex), p(target)];
@@ -25,7 +23,6 @@ const mix = (hex, target, amount) => {
 const dark = (c, a = 0.25) => mix(c, '#000000', a);
 const light = (c, a = 0.25) => mix(c, '#ffffff', a);
 
-// ---- primitives
 const rect = (x, y, w, h, r, fill, extra = '') => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${r}" fill="${fill}" ${extra}/>`;
 const circle = (x, y, r, fill, extra = '') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}" ${extra}/>`;
 const line = (x1, y1, x2, y2, stroke, w = 2, extra = '') => `<path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" fill="none" ${extra}/>`;
@@ -84,13 +81,11 @@ const stomp = (x, y, r = 24) => circle(x, y + 4, r + 5, '#000', 'opacity=".25"')
 const screen = (x, y, w, h, inner, bg = '#10201d') => rect(x - 5, y - 5, w + 10, h + 10, 6, '#0c0e0f') + rect(x, y, w, h, 3, bg) + inner;
 const wave = (x, y, w, h, fn, stroke, sw = 2.5) => curve(`M${Array.from({ length: 61 }, (_, i) => `${n(x + (w * i) / 60)} ${n(y - fn(i / 60) * h)}`).join('L')}`, stroke, sw);
 
-// A box seen from above, with its front edge showing.
 const box = (x, y, w, h, r, color, lip = 12) => rect(x, y, w, h, r, dark(color, 0.42)) + rect(x, y, w, h - lip, r, color)
   + rect(x + 2, y + 2, w - 4, 3, 1.5, '#fff', 'opacity=".28"');
 
 const diamond = (x, y, r, fill) => shape(`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`, fill);
 
-// ---- keyboards share a chassis
 function keyboard({ w, h, color, whites, name, sub, ink = WHITE, cheek = null, panel }) {
   const side = cheek ? 20 : 0;
   const keyTop = h * 0.5;
@@ -111,7 +106,6 @@ function keyboard({ w, h, color, whites, name, sub, ink = WHITE, cheek = null, p
   };
 }
 
-// ---- stompboxes share a chassis
 function pedal({ w = 250, h = 410, color, name, knobs, ink = WHITE, cap, mark, art = '', ledColor = '#ff4b3e', stomps = [0.5] }) {
   const gap = w / knobs.length;
   const size = name.length > 8 ? 33 : 41;
